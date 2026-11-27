@@ -41,9 +41,18 @@ func (h *hub) verifyAndCache(token, roomID string) (verifyResult, error) {
 	return res, nil
 }
 
-// resolveSpeaker — har audio packet par: pehle memory cache, TTL khatam ho to hi Main se poochho.
+// resolveSpeaker — har audio packet par: pehle memory cache.
+//   taaza   -> seedha jawab
+//   purana  -> purana jawab foran (awaaz na ruke) + Main se naya background mein (ek key ka ek hi, fail par 1s ruk kar)
+//   miss    -> sirf tab Main ka intezaar (naya speaker / hard expire), fail-closed
 func (h *hub) resolveSpeaker(roomID, accountID, token string) (verifyResult, error) {
-	if res, ok := h.cache.get(cacheKey(roomID, accountID)); ok {
+	key := cacheKey(roomID, accountID)
+	res, state := h.cache.lookup(key)
+	switch state {
+	case cacheFresh:
+		return res, nil
+	case cacheStale:
+		h.refreshAsync(key, roomID, accountID, token)
 		return res, nil
 	}
 	res, err := h.verifyAndCache(token, roomID)
@@ -54,6 +63,22 @@ func (h *hub) resolveSpeaker(roomID, accountID, token string) (verifyResult, err
 		return verifyResult{}, ErrInvalidToken
 	}
 	return res, nil
+}
+
+// refreshAsync — cache purana ho gaya: Main se naya jawab alag goroutine mein (frame loop kabhi nahi rukta).
+func (h *hub) refreshAsync(key, roomID, accountID, token string) {
+	if !h.cache.beginRefresh(key) {
+		return
+	}
+	go func() {
+		res, err := h.verifyAndCache(token, roomID)
+		ok := err == nil && res.AccountID == accountID
+		if err != nil && errors.Is(err, ErrInvalidToken) || (err == nil && res.AccountID != accountID) {
+			// token expire / account badla: entry hata do — agla frame seedha poochega aur socket band karega
+			h.cache.drop(key)
+		}
+		h.cache.endRefresh(key, ok)
+	}()
 }
 
 func armConn(conn *websocket.Conn) {

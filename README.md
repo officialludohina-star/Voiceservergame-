@@ -50,7 +50,7 @@ voice-server/
 | `API_SECRET` | haan | `a9f3…` (64 hex) | Main server wali SAME value. Dono taraf check hota hai |
 | `MAIN_SERVER_URL` | haan | `https://main-xyz.up.railway.app` | Main ka base URL, aakhir mein `/` nahi |
 | `PORT` | Railway auto | `8080` | Railway khud deta hai, haath se na dein |
-| `VERIFY_CACHE_TTL_MS` | nahi (default 3000) | `3000` | Verify cache kitni der valid |
+| `VERIFY_CACHE_TTL_MS` | nahi (default 5000) | `5000` | Verify cache kitni der taaza. Iske baad naya jawab background mein aata hai, awaaz nahi rukti |
 | `VERIFY_TIMEOUT_MS` | nahi (default 1500) | `1500` | Main ka jawab ka wait |
 | `MAX_LISTENERS_PER_ROOM` | nahi (default 300) | `300` | Room ka listener cap |
 | `MAX_FRAMES_PER_SEC` | nahi (default 150) | `150` | Speaker ka frame rate limit |
@@ -127,7 +127,7 @@ curl -X POST https://<voice-host>/internal/voice/events \
 
 ## 8. Known limits / notes
 
-* Kick/mute/seat badalne par Main push event bhejta hai → lagbhag turant asar. Agar event kho jaye to bhi TTL (3 sec) ke baad Main ka jawab kick/mute dikha deta hai.
+* Kick/mute/seat badalne par Main push event bhejta hai → lagbhag turant asar. Agar event kho jaye to bhi TTL (5 sec) ke baad Main ka jawab kick/mute dikha deta hai.
 * Main down ho to naye connections nahi bante aur chalte speakers ke frames drop hote hain (fail-closed). Yeh jaan-boojh kar hai.
 * Voice server stateless nahi hai (rooms memory mein hain) → **ek hi instance** rakhein. Dono (2 instance) pe scale karne se listeners alag ho jayenge.
 * Awaaz store/record nahi hoti.

@@ -25,7 +25,7 @@ func loadConfig() Config {
 		Port:          envStr("PORT", "8080"),
 		APISecret:     envStr("API_SECRET", ""),
 		MainServerURL: strings.TrimRight(envStr("MAIN_SERVER_URL", ""), "/"),
-		VerifyTTL:     time.Duration(envInt("VERIFY_CACHE_TTL_MS", 3000)) * time.Millisecond,
+		VerifyTTL:     time.Duration(envInt("VERIFY_CACHE_TTL_MS", 5000)) * time.Millisecond,
 		VerifyTimeout: time.Duration(envInt("VERIFY_TIMEOUT_MS", 1500)) * time.Millisecond,
 		MaxListeners:  envInt("MAX_LISTENERS_PER_ROOM", 300),
 		MaxFPS:        envInt("MAX_FRAMES_PER_SEC", 150),
